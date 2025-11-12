@@ -1,0 +1,25 @@
+<?php 
+
+/**
+ * @var  \Noble\FeaturedProducts\Block\Featured $block
+ */
+$products = $block->getProductCollection();
+
+?>
+
+<div class="featured-products">
+    <h2>Featured Products - Luma</h2>
+    <div class="product-grid">
+        <?php foreach ($products as $product) : ?>
+            <div class="product-item">
+                <a href="<?= $product->getProductUrl()?>">
+                    <img src="<?= $block->getUrl('media/catalog/product'). $product->getSmallImage()?>" alt="<?= $product->getName()?>" width="100" />
+                    <h3><?= $product->getName(); ?></h3>
+                </a>
+                <span class="price">
+                    <?= $product->getPrice(); ?>
+                </span>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>

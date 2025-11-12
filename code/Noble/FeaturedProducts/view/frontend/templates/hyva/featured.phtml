@@ -1,0 +1,31 @@
+<?php
+/** @var $block \Noble\FeaturedProducts\Block\Featured */
+$products = $block->getProductCollection();
+?>
+
+<div class="my-10 text-center">
+    <h2 class="text-2xl font-semibold mb-6">Featured Products - Hyva</h2>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <?php foreach ($products as $product): ?>
+            <div class="border rounded-xl shadow hover:shadow-lg transition p-3 bg-white">
+                <a href="<?= $product->getProductUrl() ?>">
+                    <img class="w-full h-48 object-cover rounded-md mb-3"
+                         src="<?= $block->getUrl('media/catalog/product') . $product->getSmallImage() ?>"
+                         alt="<?= $block->escapeHtml($product->getName()) ?>" />
+                    <h3 class="text-base font-medium text-gray-800 mb-1">
+                        <?= $block->escapeHtml($product->getName()) ?>
+                    </h3>
+                    <span class="text-gray-900 font-semibold">
+                        <?= $block->getLayout()
+                            ->createBlock(\Magento\Framework\Pricing\Render::class)
+                            ->setData('price_render_handle', 'catalog_product_prices')
+                            ->setData('price_type', 'final_price')
+                            ->setData('product', $product)
+                            ->toHtml(); ?>
+                    </span>
+                </a>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
