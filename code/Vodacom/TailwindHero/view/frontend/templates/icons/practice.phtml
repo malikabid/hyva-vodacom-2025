@@ -1,0 +1,37 @@
+<?php
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var \Hyva\Theme\ViewModel\HeroiconsSolid $heroIconsSolid */
+/** @var \Hyva\Theme\ViewModel\HeroiconsOutline $heroIconsOutline */
+/** @var \Hyva\Theme\Model\ViewModelRegistry $viewModels */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HeroiconsSolid;
+use Hyva\Theme\ViewModel\HeroiconsOutline;
+use Magento\Framework\View\Element\Template;
+use Magento\Framework\Escaper;
+
+
+$heroiconsoutline = $viewModels->require(HeroiconsOutline::class);
+$heroiconsSolid = $viewModels->require(HeroiconsSolid::class);
+?>
+
+<div class="p-8 space-y-16">
+    <!-- Section: Basic Icon Rendering -->
+    <div class="space-y-4 mt-8 mb-8">
+        <h2 class="text-2xl font-semibold">Basic Icon Rendering</h2>
+
+        <div class="flex space-x-4">
+            <div class="flex flex-col items-center">
+                <?= $heroiconsSolid->arrowUpHtml('w-8 h-8 text-green-500') ?>
+                <span class="text-sm mt-2">Solid arrow up</span>
+            </div>
+
+            <div class="flex flex-col item-center">
+                <?= $heroiconsoutline->starHtml('w-8 h-8') ?>
+                <span class="text-sm mt-2">Star  outline</span>
+            </div>
+        </div>
+    </div>
+</div>  
