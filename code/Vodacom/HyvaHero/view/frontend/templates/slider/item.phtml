@@ -1,0 +1,30 @@
+<?php
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Hyva\Theme\Model\ViewModelRegistry $viewModels */
+
+use Magento\Catalog\Helper\Image as ImageHelper;
+
+$item = $block->getData('item');
+$imageHelper = $this->helper(ImageHelper::class);
+$imageUrl = $imageHelper->init($item, 'product_page_image_medium')
+    ->setImageFile($item->getFile())
+    ->getUrl();
+?>
+<a href="<?= $escaper->escapeHtmlAttr($item->getProductUrl()) ?>"
+    class="relative flex items-center bg-white"
+    tabindex="-1">
+    <span class="abosulte top-0 left-0 flex flex-wrap content-center w-full h-full p-2
+                 overflow-hidden align-center hover:shadow-sm">
+    <img class="self-center w-full h-auto"
+         src="<?= $escaper->escapeHtmlAttr($imageUrl) ?>"
+         alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>"
+         loading="lazy"
+    >
+    </span>
+</a>
+
+<p class="flex items-center justify-center px-1 pt-3 text-primary">
+    <?= $escaper->escapeHtml($item->getName()) ?>
+</p>

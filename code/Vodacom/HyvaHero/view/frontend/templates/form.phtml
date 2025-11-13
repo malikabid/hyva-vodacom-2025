@@ -1,0 +1,100 @@
+<?php
+
+use Magento\Framework\Escaper;
+use Hyva\Theme\ViewModel\ReCaptcha;
+use Magento\Framework\View\Element\Template;
+
+
+/** @var Escaper $escaper */
+/** @var Template $block */
+
+
+?>
+
+<h1 class="text-2xl pb-3 font-bold"><?= $escaper->escapeHtml(__('Test Form')) ?></h1>
+
+<form action="<?= $escaper->escapeUrl($block->getUrl('/test-url')) ?>" method="post" id="my-form" x-data="initMyForm()"
+    @submit.prevent="submitForm($event)">
+    <?= $block->getBlockHtml('formkey') ?>
+    <?= $block->getBlockHtml('recaptcha_input_field') ?>
+
+    <label for="newsletter-subscribe">
+        <?= $escaper->escapeHtml(__('Email Address')) ?>
+    </label>
+    <input class="form-input inline-flex w-full mb-3 required:ring-2 invalid:ring-red-500"
+        placeholder="<?= $escaper->escapeHtml(__('Enter your email Address')) ?>" name="email" x-ref="email"
+        :required="$refs.email.value.lenght > 0" type="email" id="email" />
+
+
+    <!-- Name Field -->
+    <label for="name">
+        <?= $escaper->escapeHtml(__('Full Name')) ?>
+    </label>
+    <input name="name" type="text" x-ref="name" :required="$refs.name.value.length > 0" id="name"
+        class="form-input inline-flex w-full mb-3 required:border-yellow-500 valid:ring-green-500"
+        placeholder="<?= $escaper->escapeHtmlAttr(__('Enter your full name')) ?>">
+
+
+    <!-- Date Field -->
+    <label for="birthdate">
+        <?= $escaper->escapeHtml(__('Birthdate')) ?>
+    </label>
+    <input name="birthdate" type="date" id="birthdate" class="form-input inline-flex w-full mb-3">
+
+    <!-- URL Field -->
+    <label for="website">
+        <?= $escaper->escapeHtml(__('Website')) ?>
+    </label>
+    <input name="website" type="url" id="website" class="form-input inline-flex w-full mb-3 valid:ring-yellow-500"
+        placeholder="<?= $escaper->escapeHtmlAttr(__('https://example.com')) ?>">
+
+    <!-- Phone Field -->
+    <label for="phone">
+        <?= $escaper->escapeHtml(__('Phone Number')) ?>
+    </label>
+    <input name="phone" type="phone" id="phone" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+        @input="$event.target.setCustomValidity(customTelephoneNumberValidation($event.target.value))"
+        class="form-input inline-flex w-full mb-3" placeholder="<?= $escaper->escapeHtmlAttr(__('123-456-7890')) ?>">
+
+    <div class="w-full grecaptcha-legal">
+        <?= $block->getBlockHtml(Recaptcha::RECAPTCHA_LEGAL_NOTICE_BLOCK) ?>
+    </div>
+
+    <div class="actions-toolbar">
+        <div class="primary">
+            <button class="action submit primary" type="submit">
+                <?= $escaper->escapeHtml(__('Submit')) ?>
+            </button>
+        </div>
+    </div>
+</form>
+
+
+<script>
+    'use strict';
+
+    function initMyForm() {
+        return {
+            submitForm($vent) {
+                const $form = document.getElementById('my-form');
+
+                this.$refs.email.required = true;
+                this.$refs.name.required = true;
+
+                this.$refs.email.form.reportValidity();
+                this.$refs.name.form.reportValidity();
+
+                if (!this.$refs.email.form.checkValidity() || !this.$refs.name.form.checkValidity()) {
+                    event.preventDefault;
+                } else {
+                    <?= $block->getChildHtml('recptcha_validation') ?>
+
+                    if (this.errors === 0) {
+                        $form.submit();
+                    }
+                }
+            },
+            
+        }
+    }
+</script>

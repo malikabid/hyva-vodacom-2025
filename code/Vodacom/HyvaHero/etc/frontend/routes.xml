@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+    xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="standard">
+        <route id="hyva_hero" frontName="hyva-hero">
+            <module name="Vodacom_HyvaHero" />
+        </route>
+
+        <route id="hyva_hero_custom_slider" frontName="hyva-hero-custom-slider">
+            <module name="Vodacom_HyvaHero" />
+        </route>
+
+        <route id="hyva_hero_hyvaobject" frontName="hyva-hero-hyvaobject">
+            <module name="Vodacom_HyvaHero" />
+        </route>
+
+        <route id="hyva_hero_customer" frontName="hyva-hero-customer">
+            <module name="Vodacom_HyvaHero" />
+        </route>
+
+        <route id="hyva_hero_form" frontName="hyva-hero-form">
+            <module name="Vodacom_HyvaHero" />
+        </route>
+    </router>
+</config>

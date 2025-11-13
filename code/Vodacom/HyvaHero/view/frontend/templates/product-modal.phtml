@@ -1,0 +1,102 @@
+<?php declare(strict_types=1);
+/**
+ * OneDev_AdamVarga
+ *
+ * Copyright © 2024 - OneDev_AdamVarga. All rights reserved.
+ * This file is part of a learning project created by Adam Varga for educational purposes.
+ */
+
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\Modal;
+use Magento\Framework\Escaper;
+use Magento\Catalog\Helper\Image;
+use Magento\Framework\Pricing\Helper\Data as PriceHelper;
+use Vodacom\HyvaHero\ViewModel\ProductList;
+
+$modalViewModel = $viewModels->require(Modal::class);
+$productListViewModel = $viewModels->require(ProductList::class);
+
+// Fetch the products
+$products = $productListViewModel->getProducts();
+$imageHelper = $this->helper(Image::class);
+$priceHelper = $this->helper(PriceHelper::class);
+
+// Construct the modal content
+$content = '<div id="hyva-modal-title" class="text-xl font-semibold mb-4">'
+    . $escaper->escapeHtml(__('Featured product')) . '</div>';
+
+$content .= '<div class="product-list grid grid-cols-1 md:grid-cols-2 gap-4">';
+
+// Loop through the products and add them to the modal
+foreach ($products as $product) {
+    $imageUrl = $imageHelper->init($product, 'product_page_image_small')
+        ->setImageFile($product->getFile())
+        ->getUrl();
+
+    $content .= '<div class="p-4 bg-white shadow-md rounded-lg flex items-center space-x-4">'
+        . '<img src="' . $escaper->escapeUrl($imageUrl) . '" alt="' . $escaper->escapeHtml($product->getName()) . '" class="w-16 h-16 rounded-md object-cover">'
+        . '<div>'
+        . '<h3 class="font-bold text-lg">' . $escaper->escapeHtml($product->getName()) . '</h3>'
+        . '<button @click="showNestedModal = true" type="button" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 text-sm rounden-md mt-2 mb-2">'
+        . $escaper->escapeHtml(__('Open product details')) . '</button>'
+        . '<p class="text-gray-500">' . /** @noEscape */ $priceHelper->currency($product->getPrice(), true, true) . '</li>' . '</p>'
+        . '</div>'
+        . '</div>';
+}
+
+// Close the list
+$content .= '</div>';
+
+// Add the confirm and close buttons
+$content .= '<div class="modal-buttons mt-6 flex justify-between gap-2">'
+    . '<button @click="confirm()" type="button" class="btn bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md">'
+    . $escaper->escapeHtml(__('Confirm')) . '</button>'
+    . '<button @click="showModal = false" type="button" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-md">'
+    . $escaper->escapeHtml(__('Close')) . '</button>'
+    . '</div>';
+
+// Create the modal using the Modal view model and attach the content
+$mainModal = $modalViewModel->createModal()
+    ->withContent($content)
+    ->withAriaLabelledby('featured-product-modal')
+    ->addDialogClass('m-12'); // Tailwind dialog class for spacing
+
+// Construct the nested modal content
+$nestedModalContent = '<div class="text-xl font-semibold mb-4">'
+    . $escaper->escapeHtml(__('Product details')) . '</div>'
+    . '<p>' . $escaper->escapeHtml('Here you can display additional information about the product.') . '</p>'
+    . '<button @click="showNestedModal = false" type="button" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-md mt-5">'
+    . $escaper->escapeHtml(__('Close')) . '</button>'
+    . '</div>';
+
+// Create the nested modal using the Modal view model
+$nestedModal = $modalViewModel->createModal()
+->withContent($nestedModalContent)
+->withAriaLabelledby('nested-product-modal')
+->addOverlayClass('bg-gray-900')
+->positionCenter()
+->addDialogClass('m-8')
+
+// Output the main modal and the nested modal
+?>
+
+
+<!-- Button to open the modal -->
+<div x-data="{ showModal: false, showNestedModal: false }">
+    <button @click="showModal = true" class="btn bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md">
+        <?= $escaper->escapeHtml(__('Open Featured Product')) ?>
+    </button>
+
+    <!-- Main Modal content -->
+    <div x-show="showModal" x-transition>
+        <?= /** @noEscape */ $mainModal ?>
+    </div>
+
+    <!-- Nested modal content -->
+    <div x-show="showNestedModal" x-transition>
+        <?= /** @noEscape */ $nestedModal ?>
+    </div>
+</div>

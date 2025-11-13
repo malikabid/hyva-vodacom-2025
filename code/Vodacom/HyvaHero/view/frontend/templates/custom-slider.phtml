@@ -1,0 +1,24 @@
+<?php
+
+use Vodacom\HyvaHero\ViewModel\ProductList;
+
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Hyva\Theme\Model\ViewModelRegistry $viewModels */
+/** @var \Hyva\Theme\ViewModel\Slider $sliderViewModel */
+
+
+$sliderViewModel = $viewModels->require(\Hyva\Theme\ViewModel\Slider::class);
+$productListViewModel = $viewModels->require(ProductList::class);
+
+$items = $productListViewModel->getProducts();
+$itemsTemplate = 'Vodacom_HyvaHero::slider/item.phtml';
+?>
+
+<?= $sliderViewModel->getSliderForItems($itemsTemplate, $items)
+->setData('title',__('Featured Product Slider'))
+->setData('max_visible',2)
+->setData('maybe_purged_tailwind_slide_item_classes', 'py-2 md:w-1/2')
+->toHtml() ?>
+

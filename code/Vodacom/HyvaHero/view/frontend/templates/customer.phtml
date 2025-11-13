@@ -1,0 +1,90 @@
+<?php
+
+/** @var \Magento\Framework\View\Element\Template $block */
+?>
+
+<div x-data="customerComponent()">
+    <button class="btn mb-10" @click="createCustomer">Create Customer</button>
+    <div id="=customer-create-response" class="font-bold" x-text="responseMessage"></div>
+</div>
+
+
+<script>
+    function customerComponent() {
+        return {
+            responseMessage: '',
+
+            async createCustomer() {
+                const baseRestUrl = `${BASE_URL}rest/V1`;
+                const customerUrl = `${BASE_URL}rest/V1/customers`;
+                
+                try {
+                const accessToken = await this.getAccessToken(baseRestUrl);
+
+                // console.log('Admin Access Token: ',accessToken);
+
+                const customerData = {
+                    customer: {
+                        email: 'testcustomer22@home.com',
+                        firstname: 'Test',
+                        lastname: 'Customer',
+                        website_id: 1
+                    },
+                    password: 'Password123!'
+                };
+
+                const fetchOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify(customerData)
+                };
+
+                const response = await fetch(customerUrl, fetchOptions);
+                const data = await response.json();
+
+                if (typeof data.id === 'string' || typeof data.id === 'number') {
+                    this.responseMessage = `Customer created successfully. Customer ID: ${data.id}`;
+                } else if (typeof data.message === 'string') {
+                    this.responseMessage = `Error: ${data.message}`;
+                } else {
+                    this.responseMessage = 'An error occurred while creating the customer. Invalid response from server.';
+                }
+            }catch(error){
+                console.log('Customer Create Failed');
+                this.responseMessage = 'An error occured';
+            }
+            },
+
+            async getAccessToken(baseRestUrl) {
+                const requestBody = {
+                    username: 'john.smith',
+                    password: 'password123',
+                };
+
+                try {
+                    const response = await fetch(`${baseRestUrl}/integration/admin/token`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`Failed to get access token`);
+                    }
+
+                    const token = await response.text();
+                    return token.replace(/"/g, ''); //remove surronding quotes
+                } catch (error) {
+                    console.error('Error in getAccessToken:', error);
+                    throw new Error('Token Fetch Failed');
+                }
+            }
+        }
+    }
+</script>

@@ -1,0 +1,68 @@
+<?php
+
+use Hyva\Theme\ViewModel\Modal;
+use Hyva\Theme\Model\ViewModelRegistry;
+use Magento\Framework\Escaper;
+use Vodacom\HyvaHero\ViewModel\ProductList;
+use Magento\Catalog\Helper\Image;
+use Magento\Framework\Pricing\Helper\Data as PricingHelper;
+
+/** @var \Hyva\Theme\Model\ViewModelRegistry $viewModels */
+/** @var Escaper $escaper */
+
+$modalViewModel = $viewModels->require(Modal::class);
+$productListViewModel = $viewModels->require(ProductList::class);
+
+$products = $productListViewModel->getProducts();
+$imageHelper = $this->helper(Image::class);
+$priceHelper = $this->helper(PricingHelper::class);
+
+$content = '<div id="hyva-modal-title">'
+    . $escaper->escapeHtml(__('Simple Modal')) . '</div>';
+
+// $content .= '<div class="modal-buttons">'
+//     . '<button @click="confirm()" type="button">'
+//     . $escaper->escapeHtml(__('Confirm')) . '</button>'
+//     . '<button @click="showModal = false" type="button">'
+//     . $escaper->escapeHtml(__('Close')) . '</button>'
+//     . '</div>';
+
+$content .= '<div class="product-list"><ul>';
+
+foreach ($products as $product) {
+    $imageUrl = $imageHelper->init($product, 'product_page_image_small')
+        ->setImageFile($product->getFile())
+        ->getUrl();
+    $content .= '<li><img src="'. $escaper->escapeUrl($imageUrl)
+        .'" alt="' . $escaper->escapeHtml($product->getName()) . '" />'
+        .$escaper->escapeHtml($product->getName()) .'-'
+        // .$escaper->escapeHtml(number_format((float)$product->getPrice(),2).'USD')
+        // . $escaper->escapeHtml($priceHelper->currency($product->getPrice()))
+        . /** @noEscape */ $priceHelper->currency($product->getPrice())
+        .'</li>';
+}
+
+$content .= '</ul></div>';
+
+// Add the confirm and close buttons
+$content .= '<div class="modal-buttons mt-6 flex justify-between gap-2">'
+    . '<button @click="confirm()" type="button" class="btn bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md">'
+    . $escaper->escapeHtml(__('Confirm')) . '</button>'
+    . '<button @click="showModal = false" type="button" class="btn bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-md">'
+    . $escaper->escapeHtml(__('Close')) . '</button>'
+    . '</div>';
+
+
+$modal = $modalViewModel->createModal()->withContent($content)->withAriaLabel('simple-modal');
+?>
+<!-- Button to open the modal -->
+<div x-data="{ showModal: false }">
+    <button @click="showModal = true">
+        <?= $escaper->escapeHtml(__('Open Simple Modal')) ?>
+    </button>
+
+    <!-- Modal content -->
+    <div x-show="showModal" x-transition>
+        <?= /** @noEscape */ $modal ?>
+    </div>
+</div>
